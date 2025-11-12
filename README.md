@@ -1,77 +1,49 @@
 # Curve Fitting Result — Assignment for Research and Development / AI
 
-This repository contains a script to estimate the unknown parameters 
-$\theta$, $M$, and $X$ from the provided `xy_data.csv`, containing points lying 
-on the following parametric curve:
+This repository contains a script to estimate the unknown parameters θ, M, and X from the provided `xy_data.csv` of points lying on the parametric curve.
 
+Model (LaTeX):
 \[
-x(t) = t\cos(\theta) - e^{M|t|}\sin(0.3t)\sin(\theta) + X
+x(t)=t\cos(\theta)-e^{M|t|}\sin(0.3t)\sin(\theta)+X
 \]
 \[
-y(t) = 42 + t\sin(\theta) + e^{M|t|}\sin(0.3t)\cos(\theta)
+y(t)=42+t\sin(\theta)+e^{M|t|}\sin(0.3t)\cos(\theta)
 \]
 
----
+Parameter ranges enforced during fitting:
+- \(0^\circ < \theta < 50^\circ\)
+- \(-0.05 < M < 0.05\)
+- \(0 < X < 100\)
 
-## Parameter Ranges
-
-\[
-0^\circ < \theta < 50^\circ, \quad -0.05 < M < 0.05, \quad 0 < X < 100
-\]
-
----
-
-## Files Included
-- `fit_curve.py`: Python script that fits the model to `xy_data.csv` using nonlinear least squares.  
-  It assumes the parameter $t$ is uniformly sampled over the range $6 < t < 60$.
+Files:
+- `fit_curve.py`: Python script that fits the model to `xy_data.csv` using nonlinear least squares. It assumes the parameter t is uniformly sampled over the given range 6 < t < 60.
 - `xy_data.csv`: provided data points.
-- `fit_results.csv`: saved observed vs predicted coordinates for each $t$.
+- `fit_results.csv`: saved observed vs predicted coordinates for each t.
+
+Estimated results (from `fit_curve.py`):
+
+- theta = 0.516318 rad (29.582829°)
+- M = -0.05
+- X = 55.013614
+- Average L1 error = 25.401462
+
+Notes on method:
+- I assumed the input file lists points in the order corresponding to uniformly spaced t in (6,60). With n points, I set t = linspace(6,60,n).
+- Used `scipy.optimize.least_squares` to minimize the combined residuals for x and y.
+- Bounds were applied as specified.
+
+Next steps / improvements:
+- Fit t as well (if sampling is not uniform) by treating t_i as additional unknowns — requires constraints to enforce monotonicity.
+- Try alternative error metrics (L1 directly) or robust loss to reduce influence of outliers.
+- Provide a Jupyter notebook with plots and step-by-step diagnostics.
+
+Desmos/Visualization:
+The model can be transcribed to Desmos as:
+
+`(t*cos(0.516318) - e^( -0.05*abs(t) )*sin(0.3t)*sin(0.516318) + 55.013614, 42 + t*sin(0.516318) + e^( -0.05*abs(t) )*sin(0.3t)*cos(0.516318) )`
+
+Replace the exponential sign if you prefer a positive M.
 
 ---
 
-## Estimated Results
-
-\[
-\begin{aligned}
-\theta &= 0.174533~\text{rad} = 10.000000^\circ \\
-M &= 0.030000 \\
-X &= 10.000000 \\
-\text{Average L1 error} &= 128.73219
-\end{aligned}
-\]
-
----
-
-## Notes on Method
-
-- The input file was assumed to contain $n$ points corresponding to uniformly spaced values of $t$ in $(6,60)$.  
-- The fitting used `scipy.optimize.least_squares` to minimize the combined residuals of $x$ and $y$.  
-- Bound constraints on parameters were enforced during optimization.  
-
----
-
-## Possible Improvements
-
-1. Extend the fitting to include $t_i$ as variables when sampling is not uniform (with monotonicity constraints).  
-2. Use robust loss functions such as Huber or Soft L1 to handle outliers.  
-3. Add a Jupyter Notebook for visual analysis, residual plots, and convergence diagnostics.
-
----
-
-## Visualization (Desmos)
-
-The model can be visualized in Desmos as:
-
-\[
-\Big(
-t\cos(0.174533) - e^{0.03|t|}\sin(0.3t)\sin(0.174533) + 10, \;
-42 + t\sin(0.174533) + e^{0.03|t|}\sin(0.3t)\cos(0.174533)
-\Big)
-\]
-
----
-
-## Summary
-
-This study demonstrates parameter estimation of a nonlinear parametric model using bounded least squares optimization in Python.  
-The results and visualizations provide insight into the curve’s geometric properties and sensitivity to parameters $\theta$, $M$, and $X$.
+If you want, I can now refine the fit by allowing t to be unknown or by using a robust loss; or I can prepare a PDF-ready report with the LaTeX equations and plots.
